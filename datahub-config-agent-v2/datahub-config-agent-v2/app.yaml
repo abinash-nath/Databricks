@@ -1,0 +1,14 @@
+command:
+  - streamlit
+  - run
+  - app.py
+
+env:
+  - name: CONFIG_AGENT_MODEL
+    value: databricks-gpt-oss-120b
+  - name: CONFIG_TARGET_DIR
+    value: /Workspace/Users/rahulsorot89@gmail.com/datahub_ingestion/configs
+  - name: PIPELINE_RUNNER_NOTEBOOK
+    value: /Users/rahulsorot89@gmail.com/datahub_ingestion/notebooks/run_bronze_pipeline
+  - name: ENVIRONMENT_CONFIG_FILE
+    value: environment.yaml
