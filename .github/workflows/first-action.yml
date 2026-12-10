@@ -18,7 +18,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: setup databricks-cli
         uses: databricks/setup-databricks-cli@v1
@@ -38,7 +38,7 @@ jobs:
     env:
       databricks_host: ${{ secrets.PROD_DEPLOYMENT_TARGET_URL }}
       databricks_token: ${{ secrets.PROD_DEPLOYMENT_TARGET_TOKEN }}
-      REPO_PATH: < github.workspace >
+      REPO_PATH: /Workspace/Users/ttabhi007@gmail.com/PROD-Databricks-POC
 
     steps:
       - name: Checkout repository
@@ -47,7 +47,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: setup databricks-cli
         uses: databricks/setup-databricks-cli@v1
