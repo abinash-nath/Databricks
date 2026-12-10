@@ -1,0 +1,61 @@
+name: My First GitHub Actions
+
+on: [push]
+
+jobs:
+  deploy_dev:
+    runs-on: ubuntu-latest
+    environment: development
+    env:
+      databricks_host: ${{ secrets.DEV_DEPLOYMENT_TARGET_URL }}
+      databricks_token: ${{ secrets.DEV_DEPLOYMENT_TARGET_TOKEN }}
+      REPO_PATH: < github.workspace >
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: setup databricks-cli
+        uses: databricks/setup-databricks-cli@v1
+
+      - name: extract branch name
+        id: extract_branch_name
+        run: echo "BRANCH_NAME=$(echo ${GITHUB_REF#refs/heads/})" >> $GITHUB_ENV
+
+      - name: update databricks repo (development)
+        run: |
+          databricks repos update --repo-id ${{ env.REPO_PATH }} --branch "${{ steps.extract_branch_name.outputs.BRANCH_NAME }}"
+
+  deploy_prod:
+    needs: deploy_dev
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      databricks_host: ${{ secrets.PROD_DEPLOYMENT_TARGET_URL }}
+      databricks_token: ${{ secrets.PROD_DEPLOYMENT_TARGET_TOKEN }}
+      REPO_PATH: < github.workspace >
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: setup databricks-cli
+        uses: databricks/setup-databricks-cli@v1
+
+      - name: extract branch name
+        id: extract_branch_prod
+        run: echo "BRANCH_NAME=$(echo ${GITHUB_REF#refs/heads/})" >> $GITHUB_ENV
+
+      - name: update databricks repo (production)
+        run: |
+          databricks repos update --repo-id ${{ env.REPO_PATH }} --branch "${{ steps.extract_branch_prod.outputs.BRANCH_NAME }}"
