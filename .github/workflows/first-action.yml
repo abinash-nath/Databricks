@@ -7,9 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: development
     env:
-      databricks_host: ${{ secrets.DEV_DEPLOYMENT_TARGET_URL }}
-      databricks_token: ${{ secrets.DEV_DEPLOYMENT_TARGET_TOKEN }}
-      REPO_PATH: < github.workspace >
+      databricks_host: ${{ secrets.PROD_DEPLOYMENT_TARGET_URL }}
+      databricks_token: ${{ secrets.PROD_DEPLOYMENT_TARGET_TOKEN }}
+      REPO_PATH: /Workspace/Users/ttabhi007@gmail.com/PROD-Databricks-POC
 
     steps:
       - name: Checkout repository
