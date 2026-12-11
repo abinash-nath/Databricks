@@ -1,15 +1,20 @@
 name: My First GitHub Actions
 
-on: [push]
+on:
+  push:
+    branches:
+      - dev
+      - main
 
 jobs:
   deploy_dev:
+    if: github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     environment: development
     env:
       DATABRICKS_HOST: ${{ secrets.DEV_DEPLOYMENT_TARGET_URL }}
       DATABRICKS_TOKEN: ${{ secrets.DEV_DEPLOYMENT_TARGET_TOKEN }}
-      REPO_PATH: /Workspace/Users/abinashnath007@gmail.com/DEV-Databricks-POC
+      WORKSPACE_PATH: /Workspace/Users/abinashnath007@gmail.com/DEV-Databricks-POC
 
     steps:
       - name: Checkout repository
@@ -23,18 +28,19 @@ jobs:
       - name: setup databricks-cli
         uses: databricks/setup-cli@main
 
-      - name: update databricks repo (development)
+      - name: upload project files to Databricks (development)
         run: |
-          databricks repos update "$REPO_PATH" --branch "$GITHUB_REF_NAME"
+          databricks workspace import-dir ./files_ingestion "$WORKSPACE_PATH/files_ingestion" --overwrite
+          databricks workspace import-dir ./datahub-config-agent-v2 "$WORKSPACE_PATH/datahub-config-agent-v2" --overwrite
 
   deploy_prod:
-    needs: deploy_dev
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
     env:
       DATABRICKS_HOST: ${{ secrets.PROD_DEPLOYMENT_TARGET_URL }}
       DATABRICKS_TOKEN: ${{ secrets.PROD_DEPLOYMENT_TARGET_TOKEN }}
-      REPO_PATH: /Workspace/Users/ttabhi007@gmail.com/PROD-Databricks-POC
+      WORKSPACE_PATH: /Workspace/Users/ttabhi007@gmail.com/PROD-Databricks-POC
 
     steps:
       - name: Checkout repository
@@ -48,6 +54,7 @@ jobs:
       - name: setup databricks-cli
         uses: databricks/setup-cli@main
 
-      - name: update databricks repo (PRODUCTION)
+      - name: upload project files to Databricks (production)
         run: |
-          databricks repos update "$REPO_PATH" --branch "$GITHUB_REF_NAME"
+          databricks workspace import-dir ./files_ingestion "$WORKSPACE_PATH/files_ingestion" --overwrite
+          databricks workspace import-dir ./datahub-config-agent-v2 "$WORKSPACE_PATH/datahub-config-agent-v2" --overwrite
