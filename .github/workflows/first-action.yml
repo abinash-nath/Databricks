@@ -7,9 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: development
     env:
-      DATABRICKS_HOST: ${{ secrets.PROD_DEPLOYMENT_TARGET_URL }}
-      DATABRICKS_TOKEN: ${{ secrets.PROD_DEPLOYMENT_TARGET_TOKEN }}
-      REPO_PATH: /Workspace/Users/ttabhi007@gmail.com/PROD-Databricks-POC
+      DATABRICKS_HOST: ${{ secrets.DEV_DEPLOYMENT_TARGET_URL }}
+      DATABRICKS_TOKEN: ${{ secrets.DEV_DEPLOYMENT_TARGET_TOKEN }}
+      REPO_PATH: /Workspace/Users/abinashnath007@gmail.com/DEV-Databricks-POC
 
     steps:
       - name: Checkout repository
@@ -46,12 +46,8 @@ jobs:
           python-version: '3.12'
 
       - name: setup databricks-cli
-        uses: databricks/setup-databricks-cli@v1
+        uses: databricks/setup-cli@main
 
-      - name: extract branch name
-        id: extract_branch_prod
-        run: echo "BRANCH_NAME=$(echo ${GITHUB_REF#refs/heads/})" >> $GITHUB_ENV
-
-      - name: update databricks repo (production)
+      - name: update databricks repo (PRODUCTION)
         run: |
-          databricks repos update --repo-id ${{ env.REPO_PATH }} --branch "${{ steps.extract_branch_prod.outputs.BRANCH_NAME }}"
+          databricks repos update "$REPO_PATH" --branch "$GITHUB_REF_NAME"
